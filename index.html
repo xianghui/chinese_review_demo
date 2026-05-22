@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Product Review Insights Dashboard</title>
+<style>
+:root {
+  --bg:#f6f7fb; --card:#ffffff; --ink:#182033; --muted:#667085; --line:#e6e9f2;
+  --accent:#4f46e5; --accent2:#06b6d4; --good:#16a34a; --warn:#f59e0b; --bad:#dc2626;
+}
+* {box-sizing:border-box}
+body { margin:0; font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans SC", "PingFang SC", Arial, sans-serif; background:var(--bg); color:var(--ink); }
+header { padding:28px 32px 18px; background:linear-gradient(135deg,#111827,#3730a3 58%,#0891b2); color:white; }
+header h1 { margin:0; font-size:30px; letter-spacing:-.03em; }
+header p { margin:10px 0 0; color:#dbeafe; max-width:920px; line-height:1.45; }
+.wrap { padding:24px 32px 40px; max-width:1400px; margin:0 auto; }
+.grid { display:grid; gap:18px; }
+.kpis { grid-template-columns: repeat(5,minmax(150px,1fr)); margin-top:-42px; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:22px; box-shadow:0 10px 28px rgba(16,24,40,.06); padding:18px; }
+.kpi .label { color:var(--muted); font-size:13px; }
+.kpi .num { font-size:30px; font-weight:800; margin-top:8px; letter-spacing:-.04em; }
+.kpi .sub { color:var(--muted); font-size:12px; margin-top:4px; }
+.two { grid-template-columns: 1.05fr .95fr; margin-top:18px; }
+.three { grid-template-columns: repeat(3,1fr); margin-top:18px; }
+h2 { margin:0 0 12px; font-size:18px; }
+h3 { margin:0 0 8px; font-size:14px; color:#344054; }
+.chart { min-height:260px; }
+.bar-row { display:grid; grid-template-columns:140px 1fr 38px; gap:10px; align-items:center; margin:10px 0; font-size:13px; }
+.bar-bg { height:13px; border-radius:999px; background:#eef2ff; overflow:hidden; }
+.bar { height:100%; border-radius:999px; background:linear-gradient(90deg,var(--accent),var(--accent2)); }
+.pill { display:inline-flex; align-items:center; padding:6px 10px; border-radius:999px; background:#eef2ff; color:#3730a3; font-size:12px; margin:4px; }
+.insight { padding:12px 14px; border-radius:16px; background:#f8fafc; border:1px solid var(--line); margin-bottom:10px; line-height:1.45; }
+.insight b { color:#111827; }
+.controls { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+input, select { border:1px solid var(--line); border-radius:12px; padding:10px 12px; background:#fff; color:var(--ink); min-height:42px; }
+input { flex:1; min-width:240px; }
+.review-list { display:grid; gap:12px; max-height:560px; overflow:auto; padding-right:4px; }
+.review { border:1px solid var(--line); border-radius:16px; padding:13px; background:#fff; }
+.review .meta { display:flex; gap:8px; align-items:center; margin-bottom:8px; flex-wrap:wrap; }
+.badge { font-size:11px; padding:4px 8px; border-radius:999px; background:#f2f4f7; color:#475467; }
+.badge.good { background:#dcfce7; color:#166534; }
+.badge.bad { background:#fee2e2; color:#991b1b; }
+.badge.neutral { background:#fef3c7; color:#92400e; }
+.review p { margin:0; line-height:1.55; color:#344054; }
+.cloud { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+.keyword { border-radius:999px; background:#f1f5f9; padding:8px 12px; display:inline-block; }
+.small { color:var(--muted); font-size:12px; line-height:1.4; }
+footer { color:var(--muted); text-align:center; padding:24px; font-size:12px; }
+@media (max-width: 1000px) { .kpis,.two,.three {grid-template-columns:1fr} header,.wrap{padding-left:18px;padding-right:18px} .kpis{margin-top:0} }
+</style>
+</head>
+<body>
+<header>
+  <h1>Product Review Insights Dashboard</h1>
+  <p>Interactive analysis of Chinese customer reviews for a 3D printing filament dry cabinet / dehumidifying storage box.</p>
+</header>
+<main class="wrap">
+  <section class="grid kpis">
+    <div class="card kpi"><div class="label">Reviews analysed</div><div class="num">44</div><div class="sub">from uploaded text file</div></div>
+    <div class="card kpi"><div class="label">Positive signal</div><div class="num">66%</div><div class="sub">29 reviews classified positive</div></div>
+    <div class="card kpi"><div class="label">Main purchase driver</div><div class="num">Humidity</div><div class="sub">27 mentions</div></div>
+    <div class="card kpi"><div class="label">Capacity theme</div><div class="num">10–12</div><div class="sub">roll capacity often mentioned</div></div>
+    <div class="card kpi"><div class="label">Common concern</div><div class="num">Price</div><div class="sub">also heat, handle, voltage, drying</div></div>
+  </section>
+
+  <section class="grid two">
+    <div class="card">
+      <h2>Aspect mentions</h2>
+      <div id="aspectChart" class="chart"></div>
+      <p class="small">A review can mention multiple aspects, so counts can exceed the number of reviews.</p>
+    </div>
+    <div class="card">
+      <h2>Key insights</h2>
+      <div class="insight"><b>Customers buy for moisture control.</b> Reviews repeatedly mention high humidity regions, fast humidity drop, and safer filament storage.</div>
+      <div class="insight"><b>Capacity is a strong selling point.</b> Many users describe storing about 10–12 rolls, with several comparing it favourably to smaller sealed boxes.</div>
+      <div class="insight"><b>Perceived value is mostly positive but price-sensitive.</b> Buyers often say it is expensive, yet still worthwhile because it saves effort and reduces filament problems.</div>
+      <div class="insight"><b>Product improvement opportunities:</b> add a front handle, clarify voltage / plug options, improve rear heat dissipation guidance, and communicate that it stores/dehumidifies rather than actively dries filament.</div>
+    </div>
+  </section>
+
+  <section class="grid three">
+    <div class="card">
+      <h2>Sentiment mix</h2>
+      <div id="sentChart"></div>
+    </div>
+    <div class="card">
+      <h2>Common keywords</h2>
+      <div id="keywordCloud" class="cloud"></div>
+    </div>
+    <div class="card">
+      <h2>Capacity signals</h2>
+      <div id="capChart"></div>
+      <div class="small">Observed capacity mentions: 6卷/盘, 10卷/盘, 12卷/盘. Observed humidity targets/results include 6, 10, 15, 19%.</div>
+    </div>
+  </section>
+
+  <section class="card" style="margin-top:18px">
+    <h2>Review explorer</h2>
+    <div class="controls">
+      <input id="q" placeholder="Search reviews, e.g. 湿度, 贵, 噪音, 烘干, 拓竹">
+      <select id="sentiment"><option value="">All sentiment</option><option>Positive</option><option>Mixed/Negative</option><option>Neutral</option></select>
+      <select id="aspect"><option value="">All aspects</option><option>除湿/湿度表现</option><option>容量/收纳</option><option>密封/做工质量</option><option>外观/尺寸</option><option>使用便利</option><option>噪音/运行</option><option>价格/价值</option><option>物流/包装</option><option>问题/改进点</option></select>
+    </div>
+    <div id="reviewList" class="review-list"></div>
+  </section>
+</main>
+<footer>Generated as a standalone HTML dashboard. Sentiment/aspect detection is rule-based for quick exploratory analysis.</footer>
+<script>
+const reviews = [{"id": 1, "text": "干燥箱不错，一次放了10卷耗材，广东湿度比较大，夏天有六七十的湿度，经过一天的祛湿，现在显示19%，背后的除湿器温度有点烫，放置时最好远离墙壁和其他物品，好让它散热", "chars": 82, "pos": 1, "neg": 1, "sentiment": "Mixed/Negative", "aspects": ["除湿/湿度表现", "容量/收纳", "问题/改进点"], "numbers": ["10", "19"]}, {"id": 2, "text": "在广东这么高的湿度里，防潮柜太有必要了， 家里第三个防潮柜 这个质量很好，密封性好，尺寸合适，整体体验好", "chars": 52, "pos": 2, "neg": 0, "sentiment": "Positive", "aspects": ["除湿/湿度表现", "密封/做工质量", "外观/尺寸"], "numbers": []}, {"id": 3, "text": "干燥箱不错，一次放了10卷耗材，广东湿度比较大，夏天有六七十的湿度，经过一天的祛湿，现在显示19%，背后的除湿器温度有点烫，放置时最好远离墙壁和其他物品，好让它散热", "chars": 82, "pos": 1, "neg": 1, "sentiment": "Mixed/Negative", "aspects": ["除湿/湿度表现", "容量/收纳", "问题/改进点"], "numbers": ["10", "19"]}, {"id": 4, "text": "在广东这么高的湿度里，防潮柜太有必要了， 家里第三个防潮柜 这个质量很好，密封性好，尺寸合适，整体体验好", "chars": 52, "pos": 2, "neg": 0, "sentiment": "Positive", "aspects": ["除湿/湿度表现", "密封/做工质量", "外观/尺寸"], "numbers": []}, {"id": 5, "text": "开机显示65一会就降到三十了，好用外观也好看。非常人性化的是插头不是直的做成了L型非常好", "chars": 44, "pos": 1, "neg": 0, "sentiment": "Positive", "aspects": ["外观/尺寸", "问题/改进点"], "numbers": ["65"]}, {"id": 6, "text": "非常好用，功能调节方便，耗材放置也稳定", "chars": 19, "pos": 3, "neg": 0, "sentiment": "Positive", "aspects": ["容量/收纳", "使用便利"], "numbers": []}, {"id": 7, "text": "滿意到覺得要來評論一下 濕度我設定15% 用其他的濕度計測是10% 而且耗材好放 不要常去開開關關的話 對於「較常使用」的耗材是滿輕鬆的保存方式 很久才會用到的就抽真空收起來了 不算便宜但節省很多時間以及不用一直烘乾乾燥劑 缺點部分大概是沒有把手 沒辦法從正前方拉開門 但再自己設計即可 台灣110v可使用，私訊客服 雖然他可能寄錯，還是寄220的線過來，我自己去改插頭", "chars": 185, "pos": 1, "neg": 0, "sentiment": "Positive", "aspects": ["容量/收纳", "价格/价值", "问题/改进点"], "numbers": ["15", "10", "110", "220"]}, {"id": 8, "text": "很不错，控制湿度杠杠的，拓竹耗材最多可以放18个。", "chars": 25, "pos": 1, "neg": 0, "sentiment": "Positive", "aspects": ["除湿/湿度表现", "容量/收纳"], "numbers": ["18"]}, {"id": 9, "text": "刚刚到货就试了，效果还不错，公司采购的，也是对比了很多型号，最终选择了这个，也是看中了他们的品质，o(￣▽￣)ｄ\\u0001很不错，售前问客服也很耐心解答。", "chars": 78, "pos": 2, "neg": 0, "sentiment": "Positive", "aspects": ["物流/包装"], "numbers": ["0001"]}, {"id": 10, "text": "太牛了，设置到15湿度，经过一个半小时就从30达到了17，效果太棒了，密封性超级强。", "chars": 42, "pos": 2, "neg": 0, "sentiment": "Positive", "aspects": ["除湿/湿度表现", "密封/做工质量"], "numbers": ["15", "30", "17"]}, {"id": 11, "text": "包装的泡沫挺硬的，显示湿度可以到15以下。", "chars": 21, "pos": 0, "neg": 0, "sentiment": "Neutral", "aspects": ["除湿/湿度表现", "物流/包装"], "numbers": ["15"]}, {"id": 12, "text": "买这个最主要是省心，设定好湿度不用自己管了，耗材随用随取。", "chars": 29, "pos": 1, "neg": 0, "sentiment": "Positive", "aspects": ["除湿/湿度表现", "容量/收纳", "使用便利"], "numbers": []}, {"id": 13, "text": "防潮箱很漂亮，實際效能也很不錯，運送快速包裹嚴實，", "chars": 25, "pos": 3, "neg": 0, "sentiment": "Positive", "aspects": ["除湿/湿度表现", "外观/尺寸", "物流/包装"], "numbers": []}, {"id": 14, "text": "终于到货了，迫不及待使用起来，经常打着就炒面了，没想到家里湿度这么高，耗材放进去还能保护好一点", "chars": 47, "pos": 0, "neg": 1, "sentiment": "Mixed/Negative", "aspects": ["除湿/湿度表现", "容量/收纳", "物流/包装"], "numbers": []}, {"id": 15, "text": "放拓竹耗材刚刚好～～12个！赞！！赶紧再入手两个", "chars": 24, "pos": 1, "neg": 0, "sentiment": "Positive", "aspects": ["容量/收纳"], "numbers": ["12"]}, {"id": 16, "text": "除湿效果很好，很安心。", "chars": 11, "pos": 2, "neg": 0, "sentiment": "Positive", "aspects": ["除湿/湿度表现"], "numbers": []}, {"id": 17, "text": "大小合适，塞在桌子底下，正好", "chars": 14, "pos": 1, "neg": 0, "sentiment": "Positive", "aspects": ["外观/尺寸"], "numbers": []}, {"id": 18, "text": "除湿箱做工不错，有份量感。外观时尚美观，与拓竹打印机放一块很搭。内部空间大，解决了耗材存放的问题！", "chars": 49, "pos": 3, "neg": 0, "sentiment": "Positive", "aspects": ["除湿/湿度表现", "容量/收纳", "密封/做工质量", "外观/尺寸"], "numbers": []}, {"id": 19, "text": "用了3天，确实干燥效果好，不会炒面了，比原来密封箱子好用，贵有贵的道理，又可以开始打打打了", "chars": 45, "pos": 1, "neg": 2, "sentiment": "Mixed/Negative", "aspects": ["除湿/湿度表现", "密封/做工质量", "价格/价值"], "numbers": ["3"]}, {"id": 20, "text": "还不错，完美适配，能放12卷差不多", "chars": 17, "pos": 2, "neg": 1, "sentiment": "Positive", "aspects": ["容量/收纳"], "numbers": ["12"]}, {"id": 21, "text": "是板正东西 做工很不错 虽然略贵 但看起来值这个价格 期待 防潮效果", "chars": 34, "pos": 1, "neg": 1, "sentiment": "Mixed/Negative", "aspects": ["除湿/湿度表现", "密封/做工质量", "价格/价值"], "numbers": []}, {"id": 22, "text": "不是物有所值，而且物超所值，居然可以压到十个湿度以下，最低可以到6。 做工也是可以", "chars": 41, "pos": 1, "neg": 0, "sentiment": "Positive", "aspects": ["除湿/湿度表现", "密封/做工质量", "价格/价值"], "numbers": ["6"]}, {"id": 23, "text": "非常不错 虽然有点贵 但是确实是最简单直接给耗材防潮的办法了 也不用再担惊受怕耗材受潮拉丝了 也不用花费心思找些更好的防潮办法了 钱花了 还是非常值得的", "chars": 76, "pos": 2, "neg": 2, "sentiment": "Mixed/Negative", "aspects": ["除湿/湿度表现", "容量/收纳", "价格/价值"], "numbers": []}, {"id": 24, "text": "效果很好，湿度很快降下来了。没有噪音。", "chars": 19, "pos": 2, "neg": 0, "sentiment": "Positive", "aspects": ["除湿/湿度表现", "噪音/运行"], "numbers": []}, {"id": 25, "text": "确实非常适合用来存储耗材了，平时好玩的多，颜色也多，一次就买了两台收着用，好用不少哈哈哈哈，还可以加入活性炭一起来用", "chars": 58, "pos": 1, "neg": 0, "sentiment": "Positive", "aspects": ["容量/收纳"], "numbers": []}, {"id": 26, "text": "发货快，包装泡沫包裹严实，整体不是很重，运行很安静没有噪音，能放十二盘1kg规格的耗材，作为3D打印新手，我觉得家庭日常使用比买单个的密封盒更划算和实用，比用AMS烘干也更方便更不影响打印。", "chars": 95, "pos": 5, "neg": 0, "sentiment": "Positive", "aspects": ["容量/收纳", "密封/做工质量", "使用便利", "噪音/运行", "价格/价值", "物流/包装"], "numbers": ["1", "3"]}, {"id": 27, "text": "效果蠻不錯的 出貨速度很快 一個禮拜就到台灣了 只可惜沒出國際電壓，還得花幾百塊購買轉壓器跟接頭", "chars": 48, "pos": 0, "neg": 1, "sentiment": "Mixed/Negative", "aspects": [], "numbers": []}, {"id": 28, "text": "箱子终于到货，这样就可以淘汰原来得小盒子了，个数多，又不好叠放，拿耗材又麻烦，现在就不同了，美观，方便，效率高...绝对是3d打印的完美搭档...以后准备再买几个...", "chars": 84, "pos": 4, "neg": 0, "sentiment": "Positive", "aspects": ["容量/收纳", "外观/尺寸", "使用便利", "物流/包装"], "numbers": ["3"]}, {"id": 29, "text": "蛮好的，湿度能降到15%，自己里面再放些干燥剂，湿度可以到10%，比之前自己每次要从防潮袋取进取出方便很多。", "chars": 54, "pos": 1, "neg": 0, "sentiment": "Positive", "aspects": ["除湿/湿度表现", "容量/收纳", "使用便利"], "numbers": ["15", "10"]}, {"id": 30, "text": "一口气买了三套，非常的好，哈哈哈哈，可以放心的屯耗材了！这下可以有很多东西可以用了，非常开心，坐等活动再买一套", "chars": 55, "pos": 1, "neg": 0, "sentiment": "Positive", "aspects": ["容量/收纳"], "numbers": []}, {"id": 31, "text": "市场上不多的3D打印耗材存储防潮箱，妥妥的专业，借着双12购入，性价比极高！点赞好评！", "chars": 43, "pos": 3, "neg": 1, "sentiment": "Positive", "aspects": ["除湿/湿度表现", "容量/收纳", "价格/价值"], "numbers": ["3", "12"]}, {"id": 32, "text": "已经把打开开过没用完的耗材放进去了,这下不怕变潮了,真的很不错!喜欢", "chars": 34, "pos": 2, "neg": 0, "sentiment": "Positive", "aspects": ["容量/收纳"], "numbers": []}, {"id": 33, "text": "不得不说，这价格能有这样的质量，真是让我又惊又喜，以后还来这家买！", "chars": 33, "pos": 0, "neg": 0, "sentiment": "Neutral", "aspects": ["密封/做工质量", "价格/价值"], "numbers": []}, {"id": 34, "text": "是个好的收纳柜，可以帮助保持干燥，可惜不能烘干。", "chars": 24, "pos": 0, "neg": 2, "sentiment": "Mixed/Negative", "aspects": ["除湿/湿度表现", "容量/收纳", "问题/改进点"], "numbers": []}, {"id": 35, "text": "12天后追评：一共可以放10卷，解决了耗材存放问题。颜值也很好。美中不足是不能烘干。", "chars": 42, "pos": 1, "neg": 1, "sentiment": "Mixed/Negative", "aspects": ["容量/收纳", "价格/价值", "问题/改进点"], "numbers": ["12", "10"]}, {"id": 36, "text": "已做过各种测试，除湿很好，硬要说短板的话就是小贵一点，然后如果是纯放拓竹料的话，确实最后边上差一点点，单排会少放一卷。但是可以塞进去一卷三方料。期待下一代产品。", "chars": 80, "pos": 1, "neg": 4, "sentiment": "Mixed/Negative", "aspects": ["除湿/湿度表现", "容量/收纳", "价格/价值", "问题/改进点"], "numbers": []}, {"id": 37, "text": "使用后感觉还不错挺好的，每层可以放6卷材料。一共可以放12层。", "chars": 31, "pos": 1, "neg": 0, "sentiment": "Positive", "aspects": ["容量/收纳"], "numbers": ["6", "12"]}, {"id": 38, "text": "嘎嘎好用，湿度降到十几了", "chars": 12, "pos": 1, "neg": 0, "sentiment": "Positive", "aspects": ["除湿/湿度表现"], "numbers": []}, {"id": 39, "text": "3D打印耗材除湿箱真心推荐！ 买之前耗材总受潮，打印时要么断丝要么层粘差，换了这个除湿箱直接解决问题！设定好湿度后自动运行，显示屏数值精准，不用反复手动调整，**LA、PETG都稳妥，耗材放里面一周，打印出来的模型表面超光滑，没有气泡和纹路。 体积不算大，桌面放着不占地方，噪音也特别小，白天用完全不吵，晚上开着也不影响休息。材质摸着扎实，密封效果好，门扣严实不跑湿。用了快半个月，耗材状态一直很稳定，再也不用心疼受潮浪费的料，3D打印党真心值得入！", "chars": 225, "pos": 6, "neg": 6, "sentiment": "Mixed/Negative", "aspects": ["除湿/湿度表现", "容量/收纳", "密封/做工质量", "外观/尺寸", "使用便利", "噪音/运行", "价格/价值", "问题/改进点"], "numbers": ["3", "3"]}, {"id": 40, "text": "47天后追评：买的这款除湿柜真的超出预期！作为南方梅雨季的“救命神器”，开机几小时就能明显感觉到室内潮气退去，衣柜里再也没出现过发霉的衣服，墙角的霉斑也慢慢淡了。 机身设计简约不占地，放在客厅或阳台都合适，运行时噪音特别小，晚上开着也不影响睡眠。操作面板清晰易懂，一键启动后会自动感应湿度调节风速，水箱容量够大，满了还会提醒，不用频繁倒水。 最惊喜的是它的除湿效率，之前家里湿漉漉的，现在连地板都干爽了，家具也不用担心受潮变形。性价比超高，推荐给所有被潮湿困扰的朋友，绝对是提升生活幸福感的好物！", "chars": 248, "pos": 4, "neg": 1, "sentiment": "Positive", "aspects": ["除湿/湿度表现", "容量/收纳", "密封/做工质量", "使用便利", "噪音/运行", "价格/价值"], "numbers": ["47"]}, {"id": 41, "text": "包装很好，然后打开以后第一印象是特别干净，玻璃、机身都是干干净净，使用起来也很无感", "chars": 41, "pos": 1, "neg": 0, "sentiment": "Positive", "aspects": ["密封/做工质量", "噪音/运行", "物流/包装"], "numbers": []}, {"id": 42, "text": "回来就用上，湿度已经降下来了。", "chars": 15, "pos": 0, "neg": 0, "sentiment": "Neutral", "aspects": ["除湿/湿度表现"], "numbers": []}, {"id": 43, "text": "机器除湿很快 一个小时左右就达到湿度要求，我下边一排用拓竹的料一排只能摆5个 有点可惜，浪费一点空间 别的牌子的一排可以摆6个", "chars": 63, "pos": 0, "neg": 2, "sentiment": "Mixed/Negative", "aspects": ["除湿/湿度表现", "容量/收纳", "问题/改进点"], "numbers": ["5", "6"]}, {"id": 44, "text": "产品很好，美观，湿度可调节。门还有锁。可以放10卷耗材。满足需求。不占地方。外观很时尚。", "chars": 44, "pos": 3, "neg": 0, "sentiment": "Positive", "aspects": ["除湿/湿度表现", "容量/收纳", "密封/做工质量", "外观/尺寸", "使用便利"], "numbers": ["10"]}];
+const aspectData = [{"name": "除湿/湿度表现", "value": 27}, {"name": "容量/收纳", "value": 26}, {"name": "密封/做工质量", "value": 13}, {"name": "价格/价值", "value": 12}, {"name": "问题/改进点", "value": 9}, {"name": "外观/尺寸", "value": 9}, {"name": "使用便利", "value": 8}, {"name": "物流/包装", "value": 7}, {"name": "噪音/运行", "value": 5}];
+const sentData = [{"name": "Mixed/Negative", "value": 12}, {"name": "Positive", "value": 29}, {"name": "Neutral", "value": 3}];
+const kwData = [{"name": "耗材", "value": 24}, {"name": "湿度", "value": 21}, {"name": "除湿", "value": 10}, {"name": "防潮", "value": 10}, {"name": "密封", "value": 6}, {"name": "好用", "value": 5}, {"name": "贵", "value": 5}, {"name": "拓竹", "value": 5}, {"name": "方便", "value": 4}, {"name": "噪音", "value": 4}, {"name": "10卷", "value": 4}, {"name": "6", "value": 4}, {"name": "美观", "value": 3}, {"name": "烘干", "value": 3}, {"name": "包装", "value": 3}, {"name": "价格", "value": 2}, {"name": "散热", "value": 2}, {"name": "15%", "value": 2}];
+const capData = [{"name": "6卷/盘", "value": 1}, {"name": "10卷/盘", "value": 4}, {"name": "12卷/盘", "value": 1}];
+
+function barChart(el, data, maxVal=null) {
+  const max = maxVal || Math.max(...data.map(d=>d.value), 1);
+  el.innerHTML = data.map(d => `
+    <div class="bar-row">
+      <div title="${d.name}">${d.name}</div>
+      <div class="bar-bg"><div class="bar" style="width:${Math.max(4, d.value/max*100)}%"></div></div>
+      <div><b>${d.value}</b></div>
+    </div>`).join('');
+}
+barChart(document.getElementById('aspectChart'), aspectData);
+barChart(document.getElementById('capChart'), capData);
+
+const sentEl = document.getElementById('sentChart');
+sentEl.innerHTML = sentData.map(d => {
+  const cls = d.name==='Positive'?'good':(d.name==='Mixed/Negative'?'bad':'neutral');
+  const pct = Math.round(d.value/reviews.length*100);
+  return `<div class="insight"><span class="badge ${cls}">${d.name}</span> <b>${d.value}</b> reviews · ${pct}%</div>`;
+}).join('');
+
+const cloud = document.getElementById('keywordCloud');
+const maxKw = Math.max(...kwData.map(d=>d.value),1);
+cloud.innerHTML = kwData.map(d => `<span class="keyword" style="font-size:${12 + d.value/maxKw*18}px">${d.name} <b>${d.value}</b></span>`).join('');
+
+function renderReviews() {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const s = document.getElementById('sentiment').value;
+  const a = document.getElementById('aspect').value;
+  const rows = reviews.filter(r => (!q || r.text.toLowerCase().includes(q)) && (!s || r.sentiment===s) && (!a || r.aspects.includes(a)));
+  const list = document.getElementById('reviewList');
+  list.innerHTML = rows.map(r => {
+    const sentimentClass = r.sentiment==='Positive'?'good':(r.sentiment==='Mixed/Negative'?'bad':'neutral');
+    return `<article class="review">
+      <div class="meta"><span class="badge">#${r.id}</span><span class="badge ${sentimentClass}">${r.sentiment}</span>${r.aspects.map(x=>`<span class="badge">${x}</span>`).join('')}</div>
+      <p>${r.text}</p>
+    </article>`;
+  }).join('') || '<div class="small">No matching reviews.</div>';
+}
+document.getElementById('q').addEventListener('input', renderReviews);
+document.getElementById('sentiment').addEventListener('change', renderReviews);
+document.getElementById('aspect').addEventListener('change', renderReviews);
+renderReviews();
+</script>
+</body>
+</html>
